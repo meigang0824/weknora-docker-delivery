@@ -1,0 +1,37 @@
+name: Upload WeKnora installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: docker-amd64-20261122
+      ARCHIVE: weknora-docker-empty-amd64-20261122.zip
+      EXPECTED_SHA: 939894790dd74dc5f3edb2674e035837edf4623750c47a19c3da3c3379090216
+      EXPECTED_BYTES: "3126277871"
+    steps:
+      - name: Download and verify the installer
+        env:
+          ARCHIVE_URL: ${{ secrets.WEKNORA_ARCHIVE_URL }}
+        shell: bash
+        run: |
+          test -n "$ARCHIVE_URL"
+          for attempt in 1 2 3 4; do
+            if curl --fail --silent --show-error --location --connect-timeout 20 --speed-time 60 --speed-limit 1024 --continue-at - --output "$ARCHIVE" "$ARCHIVE_URL"; then
+              break
+            fi
+            if [[ "$attempt" == 4 ]]; then exit 1; fi
+            sleep 5
+          done
+          test "$(stat -c %s "$ARCHIVE")" = "$EXPECTED_BYTES"
+          echo "$EXPECTED_SHA  $ARCHIVE" | sha256sum --check
+      - name: Split and upload the release assets
+        shell: bash
+        run: |
+          split -b 1600000000 --numeric-suffixes=1 --suffix-length=3 "$ARCHIVE" "$ARCHIVE."
+          sha256sum "$ARCHIVE.001" "$ARCHIVE.002" "$ARCHIVE" > SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" "$ARCHIVE.001" "$ARCHIVE.002" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"
