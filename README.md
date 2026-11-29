@@ -23,20 +23,20 @@
 
 ## 给 WorkBuddy 的提示词
 
-在远程 Windows 的 WorkBuddy 桌面客户端里新建任务，复制下面整段。
+在 SessionDesktop 远程 Windows 的 WorkBuddy 桌面客户端里新建任务，复制下面整段。已经下载或解压过的文件可以继续用。
 
 ```text
-请直接在这台远程 Windows 上下载并解压 WeKnora 安装包。
+请在当前 SessionDesktop 远程 Windows 上直接执行以下操作，完成 WeKnora 安装并验证能打开网页。
 
-下载页：
-https://github.com/meigang0824/weknora-docker-delivery/releases/tag/docker-amd64-20261122
-
-1. 在有足够空间的磁盘上新建 WeKnora-Setup 文件夹。
-2. 从页面的 Assets 下载 .zip.001 和 .zip.002 两个分卷，放到同一文件夹。网络中断时尝试续传。
-3. 用 Windows 的 copy /b 按 .001、.002 的顺序合并成 weknora-docker-empty-amd64-20261122.zip。
-4. 用 Get-FileHash 校验合并后的 ZIP。SHA-256 必须是：
-   939894790dd74dc5f3edb2674e035837edf4623750c47a19c3da3c3379090216
-5. 校验通过后，用 Windows 自带的 tar.exe 完整解压。确认 WeKnora-Docker 目录里有 启动.cmd、compose.yaml 和 images.tar.gz。
-6. 从 https://github.com/meigang0824/weknora-docker-delivery/releases/download/docker-amd64-20261122/manage.ps1 下载修正版 manage.ps1，覆盖解压目录下的 WeKnora-Docker\scripts\manage.ps1。
-7. 完成后告诉我“启动.cmd”的完整路径，我会自己启动。
+1. 优先使用现有目录 C:\WeKnora-Setup\WeKnora-Docker。检查里面是否已有 启动.cmd、compose.yaml、scripts\manage.ps1 和 images.tar.gz（3,035,822,007 字节）。如果这些文件齐全，直接到第 3 步，不要重复下载或解压。
+2. 如果还没解压，优先复用已有 ZIP。没有完整 ZIP 时，再从下面的 GitHub Release 的 Assets 下载 .zip.001 和 .zip.002。保留下载了一部分的文件，网络中断可用 curl.exe -fL -C - 续传。把分卷放在同一目录，通过 CMD 的 copy /b 按 .001、.002 顺序合并。用 Get-FileHash 校验合并后的 ZIP，确认 SHA-256 是下面的值，才用 tar.exe -xf 完整解压到有足够空间的目录。完成后切换到实际的 WeKnora-Docker 目录。
+   Release：https://github.com/meigang0824/weknora-docker-delivery/releases/tag/docker-amd64-20261122
+   原 ZIP SHA-256：939894790dd74dc5f3edb2674e035837edf4623750c47a19c3da3c3379090216
+3. 应用 Windows 首次启动补丁。先把以下 URL 下载到 scripts\manage.ps1.new，确认下载成功并用 Get-FileHash 检查 SHA-256，再用它覆盖 scripts\manage.ps1。如果现有脚本已经匹配该 SHA-256，直接复用。
+   补丁 URL：https://github.com/meigang0824/weknora-docker-delivery/releases/download/docker-amd64-20261122/manage.ps1
+   补丁 SHA-256：24fa706a29892b732ea1d431066e2b22937430cc27d6fd9a32ae4009b1119bd9
+4. 确认 Docker Desktop 已运行。用 docker info --format '{{.OSType}}/{{.Architecture}}' 确认引擎能运行 Linux AMD64 镜像，再执行 docker compose version。若之前已手动开始导入镜像，等那次导入结束。进入 WeKnora-Docker 目录后运行下面的命令。这与双击 启动.cmd 要执行的启动流程相同，首次导入可能需要几分钟，等待命令结束。
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\manage.ps1" start
+5. 启动命令成功后，执行 docker compose ps，确认 app、docreader、frontend、neo4j、postgres、redis 都在运行。用 PowerShell 的 Invoke-RestMethod 请求 http://localhost:18084/api/v1/auth/config，确认 success 为 true，并打开 http://localhost:18084。报告网页地址、安装目录和容器状态。
+6. 如果失败，停在出错的步骤，给我实际执行的命令和报错。保留已有的 .env、数据库卷、容器和镜像。只在目标安装目录操作，账号注册和模型配置由我完成。
 ```
