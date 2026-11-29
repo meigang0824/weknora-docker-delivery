@@ -14,3 +14,22 @@
 3. 校验通过后完整解压。在 Windows 上打开 Docker Desktop，再双击包里的 `启动.cmd`。启动成功后，在同一台机器上打开 `http://localhost:18084`。
 
 安装包包含六个 Linux AMD64 镜像。新安装从空白知识库开始，须自行注册和配置模型。在远程 Windows 部署时，下载、解压和启动都在远程桌面内完成。
+
+## 给 WorkBuddy 的提示词
+
+在远程 Windows 的 WorkBuddy 桌面客户端里新建任务，复制下面整段。
+
+```text
+请直接在这台远程 Windows 上下载并解压 WeKnora 安装包。
+
+下载页：
+https://github.com/meigang0824/weknora-docker-delivery/releases/tag/docker-amd64-20261122
+
+1. 在有足够空间的磁盘上新建 WeKnora-Setup 文件夹。
+2. 从页面的 Assets 下载 .zip.001 和 .zip.002 两个分卷，放到同一文件夹。网络中断时尝试续传。
+3. 用 Windows 的 copy /b 按 .001、.002 的顺序合并成 weknora-docker-empty-amd64-20261122.zip。
+4. 用 Get-FileHash 校验合并后的 ZIP。SHA-256 必须是：
+   939894790dd74dc5f3edb2674e035837edf4623750c47a19c3da3c3379090216
+5. 校验通过后，用 Windows 自带的 tar.exe 完整解压。确认 WeKnora-Docker 目录里有 启动.cmd、compose.yaml 和 images.tar.gz。
+6. 解压完成后停止，告诉我“启动.cmd”的完整路径，我会自己启动。
+```
